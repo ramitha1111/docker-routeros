@@ -9,6 +9,7 @@ jobs:
   # --- Stage 1a: fetch Docker Hub tags (runs in parallel with fetch-mikrotik) ---
   fetch-dockerhub:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Fetch Docker Hub tags
         run: |
@@ -46,6 +47,7 @@ jobs:
   # --- Stage 1b: fetch Mikrotik CHR versions from download/chr (stable channel) ---
   fetch-mikrotik:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Fetch Mikrotik CHR versions
         run: |
@@ -69,6 +71,7 @@ jobs:
   # --- Stage 2: compare and decide what to build ---
   discover:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs: [fetch-dockerhub, fetch-mikrotik]
     outputs:
       has_missing: ${{ steps.compare.outputs.has_missing }}
@@ -139,6 +142,7 @@ jobs:
   # --- Stage 3a: build missing images ---
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     needs: discover
     if: needs.discover.outputs.has_missing == 'true'
     steps:
@@ -177,6 +181,7 @@ jobs:
   # --- Stage 3b: publish moving tags (runs after build so new images are pushed first) ---
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [discover, build]
     if: needs.discover.outputs.has_newest == 'true'
     steps:
@@ -233,6 +238,7 @@ jobs:
   # --- Stage 4: summary (runs after build and publish) ---
   summary:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs: [discover, build, publish]
     if: ${{ always() && needs.discover.result == 'success' }}
     steps:
